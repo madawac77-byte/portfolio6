@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aromé Luxe | Where Calm Meets Luxury</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --color-ivory: #F5F1E8;
+            --color-forest: #2C4A3B;
+            --color-gold: #C9B037;
+            --color-cinnamon: #D4A373;
+            --color-clove: #6B5B4F;
+            --color-sandalwood: #E6DDD4;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-ivory);
+            color: var(--color-forest);
+        }
+        
+        .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        
+        .text-forest { color: var(--color-forest); }
+        .bg-forest { background-color: var(--color-forest); }
+        .text-gold { color: var(--color-gold); }
+        .border-gold { border-color: var(--color-gold); }
+        .bg-gold { background-color: var(--color-gold); }
+        
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(245,241,232,0.95) 0%, rgba(245,241,232,0.7) 50%, rgba(212,163,115,0.2) 100%);
+        }
+        
+        .ritual-card {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .ritual-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .audio-visualizer {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 30px;
+        }
+        
+        .audio-bar {
+            width: 3px;
+            background: var(--color-gold);
+            border-radius: 2px;
+            transition: height 0.3s ease;
+        }
+        
+        .playing .audio-bar {
+            animation: wave 1s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+        
+        .scent-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--color-gold);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .btn-luxury {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .btn-luxury::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn-luxury:hover::before {
+            left: 100%;
+        }
+        
+        .section-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--color-gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s, background 0.2s;
+            mix-blend-mode: difference;
+        }
+        
+        .custom-cursor.hover {
+            transform: scale(2);
+            background: var(--color-gold);
+        }
+        
+        @media (max-width: 768px) {
+            .custom-cursor { display: none; }
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+    <div class="grain-overlay"></div>
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-40 transition-all duration-500" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
+            <div class="font-serif text-2xl tracking-widest text-forest font-semibold">AROMÉ LUXE</div>
+            <div class="hidden md:flex space-x-8 text-sm tracking-widest uppercase">
+                <a href="#experience" class="hover:text-gold transition-colors">Experience</a>
+                <a href="#collection" class="hover:text-gold transition-colors">Collection</a>
+                <a href="#corporate" class="hover:text-gold transition-colors">Corporate</a>
+                <a href="#contact" class="hover:text-gold transition-colors">Contact</a>
+            </div>
+            <button class="md:hidden text-forest" onclick="toggleMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="fixed inset-0 bg-forest z-50 transform translate-x-full transition-transform duration-500 flex flex-col items-center justify-center space-y-8 text-ivory">
+        <button onclick="toggleMenu()" class="absolute top-6 right-6">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <a href="#experience" onclick="toggleMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Experience</a>
+        <a href="#collection" onclick="toggleMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Collection</a>
+        <a href="#corporate" onclick="toggleMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Corporate</a>
+        <a href="#contact" onclick="toggleMenu()" class="font-serif text-3xl tracking-widest hover:text-gold transition-colors">Contact</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 hero-gradient"></div>
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-20 left-10 w-64 h-64 bg-gradient-to-br from-amber-200 to-transparent rounded-full blur-3xl animate-pulse"></div>
+            <div class="absolute bottom-20 right-10 w-96 h-96 bg-gradient-to-tl from-green-200 to-transparent rounded-full blur-3xl animate-pulse delay-1000"></div>
+        </div>
+        
+        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto">
+            <div class="mb-6 overflow-hidden">
+                <h1 class="font-serif text-6xl md:text-8xl lg:text-9xl text-forest tracking-tight hero-title opacity-0 transform translate-y-full">
+                    Aromé Luxe
+                </h1>
+            </div>
+            <div class="mb-8 overflow-hidden">
+                <p class="font-serif text-2xl md:text-3xl text-forest/80 italic tracking-wide hero-subtitle opacity-0">
+                    Where Calm Meets Luxury
+                </p>
+            </div>
+            <p class="text-sm md:text-base tracking-widest uppercase mb-12 text-forest/70 max-w-xl mx-auto hero-desc opacity-0">
+                An international luxury wellness brand inspired by Sri Lanka's timeless Ayurvedic heritage
+            </p>
+            
+            <button onclick="scrollToExperience()" class="btn-luxury group relative inline-flex items-center gap-3 px-8 py-4 border border-forest text-forest hover:bg-forest hover:text-ivory transition-all duration-500 hero-btn opacity-0">
+                <span class="tracking-widest text-sm uppercase">Play the Experience</span>
+                <div class="audio-visualizer w-12" id="heroVisualizer">
+                    <div class="audio-bar h-2"></div>
+                    <div class="audio-bar h-4"></div>
+                    <div class="audio-bar h-3"></div>
+                    <div class="audio-bar h-5"></div>
+                </div>
+            </button>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-forest/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-24 md:py-32 relative bg-forest text-ivory overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, rgba(201,176,55,0.3) 1px, transparent 0); background-size: 40px 40px;"></div>
+        </div>
+        
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="font-serif text-4xl md:text-6xl mb-8 section-reveal">Play the Aromé Luxe Experience</h2>
+            
+            <div class="space-y-4 text-lg md:text-xl font-light tracking-wide mb-12 section-reveal">
+                <p class="italic text-gold">Light the candle.</p>
+                <p class="italic text-gold">Sip the tea.</p>
+                <p class="italic text-gold">Apply the oil.</p>
+                <p class="italic text-gold">Breathe deeply.</p>
+            </div>
+
+            <div class="bg-ivory/10 backdrop-blur-sm rounded-2xl p-8 md:p-12 mb-12 section-reveal border border-gold/30">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="text-left flex-1">
+                        <p class="text-ivory/80 leading-relaxed mb-6">
+                            Our exclusive 30-minute ambient meditation, infused with nature sounds, is designed to transform your space into a Sri Lankan sanctuary of calm.
+                        </p>
+                        <p class="font-serif text-2xl text-gold italic">This is not just wellness.<br>This is ritual.</p>
+                    </div>
+                    
+                    <div class="flex flex-col items-center gap-4">
+                        <button id="playBtn" onclick="toggleAudio()" class="w-20 h-20 rounded-full border-2 border-gold flex items-center justify-center hover:bg-gold hover:text-forest transition-all duration-500 group">
+                            <svg id="playIcon" class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <svg id="pauseIcon" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                        <span class="text-xs tracking-widest uppercase text-gold" id="audioStatus">Begin Journey</span>
+                    </div>
+                </div>
+                
+                <!-- Audio Progress -->
+                <div class="mt-8 h-1 bg-ivory/20 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gold w-0 transition-all duration-1000"></div>
+                </div>
+                <div class="flex justify-between mt-2 text-xs text-ivory/50">
+                    <span>00:00</span>
+                    <span>30:00</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center section-reveal">
+                <div class="p-4">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold text-xl">🕯</span>
+                    </div>
+                    <p class="text-xs tracking-widest uppercase">Scent</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold text-xl">🎵</span>
+                    </div>
+                    <p class="text-xs tracking-widest uppercase">Sound</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold text-xl">🍵</span>
+                    </div>
+                    <p class="text-xs tracking-widest uppercase">Taste</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-full border border-gold/50 flex items-center justify-center">
+                        <span class="text-gold text-xl">✨</span>
+                    </div>
+                    <p class="text-xs tracking-widest uppercase">Touch</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Collection Section -->
+    <section id="collection" class="py-24 md:py-32 bg-[#F5F1E8]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 section-reveal">
+                <h2 class="font-serif text-4xl md:text-6xl text-forest mb-6">Our Signature Collection</h2>
+                <p class="max-w-2xl mx-auto text-forest/70 leading-relaxed">
+                    A curated multisensory ritual designed to introduce global travelers to Sri Lanka's heritage of Ayurvedic wellness.
+                </p>
+                <div class="mt-8 inline-flex items-center gap-2 text-xs tracking-widest uppercase text-forest/50 border-t border-b border-forest/20 py-3 px-6">
+                    <span>QR-Enabled Ritual Access</span>
+                    <span class="text-gold">•</span>
+                    <span>Premium Tea Sachets</span>
+                    <span class="text-gold">•</span>
+                    <span>Ayurvedic Hair Oil</span>
+                    <span class="text-gold">•</span>
+                    <span>Wellness Towel</span>
+                </div>
+            </div>
+
+            <!-- Cinnamon Ritual -->
+            <div class="ritual-card bg-gradient-to-br from-[#F5F1E8] to-[#E8D5C4] rounded-3xl p-8 md:p-12 mb-8 section-reveal border border-[#D4A373]/30 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-[#D4A373]/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform duration-700"></div>
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-12 h-12 rounded-full bg-[#D4A373] flex items-center justify-center text-ivory text-xl">🌿</span>
+                            <span class="text-xs tracking-widest uppercase text-[#D4A373] font-semibold">Cinnamon Ritual</span>
+                        </div>
+                        <h3 class="font-serif text-3xl md:text-4xl text-forest mb-4">The Ritual of Warmth & Vitality</h3>
+                        <p class="text-forest/70 mb-6 italic">Inspired by Sri Lanka's world-renowned Ceylon cinnamon.</p>
+                        
+                        <ul class="space-y-3 text-sm text-forest/80 mb-6">
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#D4A373] mt-1">◆</span>
+                                <span>Cinnamon-scented candle (glass jar)</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#D4A373] mt-1">◆</span>
+                                <span>3 Cinnamon tea sachets (sealed envelope)</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#D4A373] mt-1">◆</span>
+                                <span>30ml Cinnamon hair oil<br><span class="text-xs text-forest/50">(Virgin coconut oil + Cinnamon + Vitamin E)</span></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#D4A373] mt-1">◆</span>
+                                <span>Steamed cotton wellness towel</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="bg-forest/5 rounded-lg p-4 border-l-4 border-[#D4A373]">
+                            <p class="text-sm text-forest/80"><strong>Experience Benefit:</strong> Stimulates the senses, improves circulation, and restores inner warmth.</p>
+                        </div>
+                    </div>
+                    <div class="relative h-96 bg-gradient-to-b from-[#D4A373]/20 to-transparent rounded-2xl flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-48 h-48 mx-auto bg-gradient-to-b from-[#D4A373]/30 to-[#D4A373]/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm border border-[#D4A373]/30">
+                                <span class="text-6xl">🕯</span>
+                            </div>
+                            <p class="font-serif text-[#D4A373] text-lg">Cinnamon Ritual</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clove Ritual -->
+            <div class="ritual-card bg-gradient-to-br from-[#F5F1E8] to-[#C8C4BC] rounded-3xl p-8 md:p-12 mb-8 section-reveal border border-[#6B5B4F]/30 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-[#6B5B4F]/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform duration-700"></div>
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div class="order-2 md:order-1 relative h-96 bg-gradient-to-b from-[#6B5B4F]/20 to-transparent rounded-2xl flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-48 h-48 mx-auto bg-gradient-to-b from-[#6B5B4F]/30 to-[#6B5B4F]/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm border border-[#6B5B4F]/30">
+                                <span class="text-6xl">🌰</span>
+                            </div>
+                            <p class="font-serif text-[#6B5B4F] text-lg">Clove Ritual</p>
+                        </div>
+                    </div>
+                    <div class="order-1 md:order-2">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-12 h-12 rounded-full bg-[#6B5B4F] flex items-center justify-center text-ivory text-xl">🌰</span>
+                            <span class="text-xs tracking-widest uppercase text-[#6B5B4F] font-semibold">Clove Ritual</span>
+                        </div>
+                        <h3 class="font-serif text-3xl md:text-4xl text-forest mb-4">The Ritual of Detox & Grounding</h3>
+                        <p class="text-forest/70 mb-6 italic">A bold sensory journey rooted in ancient spice traditions.</p>
+                        
+                        <ul class="space-y-3 text-sm text-forest/80 mb-6">
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#6B5B4F] mt-1">◆</span>
+                                <span>Clove-scented candle</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#6B5B4F] mt-1">◆</span>
+                                <span>3 Ginger tea sachets</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#6B5B4F] mt-1">◆</span>
+                                <span>30ml Clove hair oil<br><span class="text-xs text-forest/50">(Virgin coconut oil + Cloves + Vitamin E)</span></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#6B5B4F] mt-1">◆</span>
+                                <span>Steamed cotton wellness towel</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="bg-forest/5 rounded-lg p-4 border-l-4 border-[#6B5B4F]">
+                            <p class="text-sm text-forest/80"><strong>Experience Benefit:</strong> Grounds the mind, purifies energy, and promotes inner balance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sandalwood Ritual -->
+            <div class="ritual-card bg-gradient-to-br from-[#F5F1E8] to-[#E6DDD4] rounded-3xl p-8 md:p-12 section-reveal border border-[#C9B037]/30 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-[#C9B037]/10 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform duration-700"></div>
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-12 h-12 rounded-full bg-[#C9B037] flex items-center justify-center text-forest text-xl">🤍</span>
+                            <span class="text-xs tracking-widest uppercase text-[#C9B037] font-semibold">Sandalwood Ritual</span>
+                        </div>
+                        <h3 class="font-serif text-3xl md:text-4xl text-forest mb-4">The Ritual of Calm & Spiritual Balance</h3>
+                        <p class="text-forest/70 mb-6 italic">A serene escape inspired by sacred Sri Lankan traditions.</p>
+                        
+                        <ul class="space-y-3 text-sm text-forest/80 mb-6">
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#C9B037] mt-1">◆</span>
+                                <span>Sandalwood-scented candle</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#C9B037] mt-1">◆</span>
+                                <span>3 Hibiscus tea sachets</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#C9B037] mt-1">◆</span>
+                                <span>30ml Sandalwood hair oil<br><span class="text-xs text-forest/50">(Virgin coconut oil + Sandalwood + Vitamin E)</span></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-[#C9B037] mt-1">◆</span>
+                                <span>Steamed cotton wellness towel</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="bg-forest/5 rounded-lg p-4 border-l-4 border-[#C9B037]">
+                            <p class="text-sm text-forest/80"><strong>Experience Benefit:</strong> Encourages tranquility, spiritual clarity, and emotional harmony.</p>
+                        </div>
+                    </div>
+                    <div class="relative h-96 bg-gradient-to-b from-[#C9B037]/20 to-transparent rounded-2xl flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="w-48 h-48 mx-auto bg-gradient-to-b from-[#C9B037]/30 to-[#C9B037]/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm border border-[#C9B037]/30">
+                                <span class="text-6xl">✨</span>
+                            </div>
+                            <p class="font-serif text-[#C9B037] text-lg">Sandalwood Ritual</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gateway Section -->
+    <section class="py-24 md:py-32 bg-forest text-ivory relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23C9B037\' fill-opacity=\'0.2\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
+        </div>
+        
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+            <h2 class="font-serif text-4xl md:text-6xl mb-8 section-reveal">The Gateway to Sri Lankan Wellness</h2>
+            <div class="space-y-6 text-lg md:text-xl font-light leading-relaxed section-reveal">
+                <p class="text-gold font-serif text-2xl italic">Aromé Luxe is more than a gift box.</p>
+                <p>It is a gateway experience designed to introduce international travelers to Sri Lanka's wellness heritage.</p>
+                <p class="text-ivory/80">Through scent, sound, and ritual, we create emotional connection — transforming tourists into wellness travelers.</p>
+            </div>
+            
+            <div class="mt-12 grid grid-cols-3 gap-8 section-reveal">
+                <div class="text-center">
+                    <div class="text-3xl mb-2">🌿</div>
+                    <p class="text-xs tracking-widest uppercase text-gold">Scent</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl mb-2">🎵</div>
+                    <p class="text-xs tracking-widest uppercase text-gold">Sound</p>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl mb-2">🧘</div>
+                    <p class="text-xs tracking-widest uppercase text-gold">Ritual</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Corporate Section -->
+    <section id="corporate" class="py-24 md:py-32 bg-[#F5F1E8]">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16 section-reveal">
+                <h2 class="font-serif text-4xl md:text-5xl text-forest mb-4">Corporate Wellness Gifting</h2>
+                <p class="font-serif text-2xl text-gold italic">Elevate Your Brand with Meaningful Luxury</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-start">
+                <div class="space-y-8 section-reveal">
+                    <p class="text-forest/70 leading-relaxed">
+                        Aromé Luxe is available for bespoke corporate partnerships that prioritize wellness and meaningful connection.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-white/50 rounded-lg border border-forest/10 hover:border-gold/50 transition-colors">
+                            <span class="text-2xl">✈️</span>
+                            <div>
+                                <h4 class="font-semibold text-forest">Airline VIP Gifting</h4>
+                                <p class="text-sm text-forest/60">First-class cabin experiences</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-white/50 rounded-lg border border-forest/10 hover:border-gold/50 transition-colors">
+                            <span class="text-2xl">🏨</span>
+                            <div>
+                                <h4 class="font-semibold text-forest">Boutique Hotel Partnerships</h4>
+                                <p class="text-sm text-forest/60">Welcome amenities & spa collaborations</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-white/50 rounded-lg border border-forest/10 hover:border-gold/50 transition-colors">
+                            <span class="text-2xl">🤝</span>
+                            <div>
+                                <h4 class="font-semibold text-forest">Luxury Brand Collaborations</h4>
+                                <p class="text-sm text-forest/60">Co-branded wellness experiences</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-white/50 rounded-lg border border-forest/10 hover:border-gold/50 transition-colors">
+                            <span class="text-2xl">🎁</span>
+                            <div>
+                                <h4 class="font-semibold text-forest">Executive Appreciation</h4>
+                                <p class="text-sm text-forest/60">Conference gifts & corporate events</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="font-serif text-xl text-forest italic border-l-4 border-gold pl-4">
+                        Offer your clients more than a gift — offer them a guided wellness ritual.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-xl border border-forest/5 section-reveal">
+                    <h3 class="font-serif text-2xl text-forest mb-6">Bulk Order Inquiry</h3>
+                    <form class="space-y-4" onsubmit="handleSubmit(event)">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Company Name</label>
+                                <input type="text" class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Contact Person</label>
+                                <input type="text" class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors" required>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Email</label>
+                                <input type="email" class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Phone</label>
+                                <input type="tel" class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors">
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Quantity Required</label>
+                                <select class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors">
+                                    <option>50-100 units</option>
+                                    <option>100-500 units</option>
+                                    <option>500-1000 units</option>
+                                    <option>1000+ units</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Preferred Theme</label>
+                                <select class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors">
+                                    <option>Cinnamon Ritual</option>
+                                    <option>Clove Ritual</option>
+                                    <option>Sandalwood Ritual</option>
+                                    <option>Mixed Collection</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs tracking-widest uppercase text-forest/60 mb-2">Custom Branding Request</label>
+                            <textarea rows="3" class="w-full px-4 py-3 bg-[#F5F1E8] border border-forest/20 rounded-lg focus:border-gold focus:outline-none transition-colors" placeholder="Tell us about your custom requirements..."></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 bg-forest text-ivory tracking-widest uppercase text-sm hover:bg-forest/90 transition-colors rounded-lg btn-luxury">
+                            Submit Inquiry
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability Section -->
+    <section class="py-20 bg-[#F5F1E8] border-t border-forest/10">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-12 section-reveal">
+                <h2 class="font-serif text-3xl md:text-4xl text-forest mb-4">Sustainability & Ethical Sourcing</h2>
+                <p class="text-gold font-serif text-xl italic">Luxury with responsibility.</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 section-reveal">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-forest/5 flex items-center justify-center text-2xl">📦</div>
+                    <p class="text-sm text-forest/80">Eco-conscious packaging<br><span class="text-xs text-forest/50">Cardboard & paper-based</span></p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-forest/5 flex items-center justify-center text-2xl">🌿</div>
+                    <p class="text-sm text-forest/80">Locally inspired<br><span class="text-xs text-forest/50">Ayurvedic ingredients</span></p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-forest/5 flex items-center justify-center text-2xl">🥥</div>
+                    <p class="text-sm text-forest/80">Virgin coconut oil<br><span class="text-xs text-forest/50">Natural base</span></p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-forest/5 flex items-center justify-center text-2xl">✋</div>
+                    <p class="text-sm text-forest/80">Small-batch<br><span class="text-xs text-forest/50">Curated production</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-forest text-ivory py-16">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h3 class="font-serif text-3xl mb-2">Aromé Luxe</h3>
+            <p class="text-gold italic mb-8">Where Calm Meets Luxury</p>
+            <p class="text-ivory/60 text-sm mb-8 max-w-md mx-auto">
+                International luxury wellness inspired by Sri Lanka.
+            </p>
+            
+            <div class="flex justify-center gap-6 mb-8">
+                <a href="mailto:info@aromeluxe.com" class="text-ivory/80 hover:text-gold transition-colors text-sm tracking-widest">info@aromeluxe.com</a>
+                <span class="text-ivory/30">|</span>
+                <a href="#" class="text-ivory/80 hover:text-gold transition-colors text-sm tracking-widest">Instagram</a>
+                <span class="text-ivory/30">|</span>
+                <a href="#" class="text-ivory/80 hover:text-gold transition-colors text-sm tracking-widest">LinkedIn</a>
+            </div>
+            
+            <div class="pt-8 border-t border-ivory/10 text-xs text-ivory/40 tracking-widest uppercase">
+                © 2024 Aromé Luxe. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-forest/90 z-50 hidden items-center justify-center p-6">
+        <div class="bg-[#F5F1E8] rounded-2xl p-8 max-w-md w-full text-center transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-forest flex items-center justify-center text-gold text-2xl">✓</div>
+            <h3 class="font-serif text-2xl text-forest mb-2">Inquiry Received</h3>
+            <p class="text-forest/70 mb-6">Thank you for your interest in Aromé Luxe. Our team will contact you within 24 hours.</p>
+            <button onclick="closeModal()" class="px-8 py-3 bg-forest text-ivory tracking-widest uppercase text-sm rounded-lg hover:bg-forest/90 transition-colors">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.1;
+            cursorY += (mouseY - cursorY) * 0.1;
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effects for cursor
+        document.querySelectorAll('a, button, .ritual-card').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero animations
+        gsap.to('.hero-title', {
+            opacity: 1,
+            y: 0,
+            duration: 1.2,
+            ease: 'power3.out',
+            delay: 0.2
+        });
+
+        gsap.to('.hero-subtitle', {
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out',
+            delay: 0.8
+        });
+
+        gsap.to('.hero-desc', {
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out',
+            delay: 1
+        });
+
+        gsap.to('.hero-btn', {
+            opacity: 1,
+            duration: 1,
+            ease: 'power2.out',
+            delay: 1.2
+        });
+
+        // Section reveals
+        gsap.utils.toArray('.section-reveal').forEach(element => {
+            gsap.to(element, {
+                scrollTrigger: {
+                    trigger: element,
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                ease: 'power2.out'
+            });
+        });
+
+        // Navbar scroll effect
+        let lastScroll = 0;
+        const navbar = document.getElementById('navbar');
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 100) {
+                navbar.classList.add('bg-[#F5F1E8]/95', 'backdrop-blur-md', 'shadow-sm');
+            } else {
+                navbar.classList.remove('bg-[#F5F1E8]/95', 'backdrop-blur-md', 'shadow-sm');
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // Mobile menu
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('translate-x-full');
+        }
+
+        // Smooth scroll
+        function scrollToExperience() {
+            document.getElementById('experience').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Audio Player Simulation
+        let isPlaying = false;
+        let progress = 0;
+        let progressInterval;
+
+        function toggleAudio() {
+            isPlaying = !isPlaying;
+            const playIcon = document.getElementById('playIcon');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const status = document.getElementById('audioStatus');
+            const visualizer = document.getElementById('heroVisualizer');
+            const progressBar = document.getElementById('progressBar');
+            
+            if (isPlaying) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+                status.textContent = 'Playing...';
+                visualizer.classList.add('playing');
+                
+                // Simulate progress
+                progressInterval = setInterval(() => {
+                    progress += 0.5;
+                    if (progress > 100) progress = 0;
+                    progressBar.style.width = progress + '%';
+                }, 1000);
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                status.textContent = 'Begin Journey';
+                visualizer.classList.remove('playing');
+                clearInterval(progressInterval);
+            }
+        }
+
+        // Form handling
+        function handleSubmit(e) {
+            e.preventDefault();
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            e.target.reset();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            const content = document.getElementById('modalContent');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        // Create floating particles on scroll
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.className = 'scent-particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            document.body.appendChild(particle);
+            
+            gsap.to(particle, {
+                y: -100,
+                x: (Math.random() - 0.5) * 50,
+                opacity: 0.6,
+                duration: 2,
+                ease: 'power1.out',
+                onComplete: () => particle.remove()
+            });
+        }
+
+        // Add particles on mouse move in ritual sections
+        document.querySelectorAll('.ritual-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                if (Math.random() > 0.9) {
+                    createParticle(e.clientX, e.clientY);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
